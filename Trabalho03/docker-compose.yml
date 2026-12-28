@@ -1,0 +1,44 @@
+services:
+  host_machine:
+    image: lab_rc06_image:latest
+    build:
+      context: .
+      network: host
+    container_name: machine1_host
+    hostname: host-machine
+    privileged: true
+    stdin_open: true
+    tty: true
+    networks:
+      lab_net:
+        ipv4_address: 192.168.0.122
+
+  atacante:
+    image: lab_rc06_image:latest
+    container_name: machine2_atacante
+    hostname: atacante
+    privileged: true
+    stdin_open: true
+    tty: true
+    networks:
+      lab_net:
+        ipv4_address: 192.168.0.123
+
+  vitima:
+    image: lab_rc06_image:latest
+    container_name: machine3_vitima
+    hostname: vitima
+    privileged: true
+    stdin_open: true
+    tty: true
+    networks:
+      lab_net:
+        ipv4_address: 192.168.0.124
+
+networks:
+  lab_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.0.0/24
+          gateway: 192.168.0.1

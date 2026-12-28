@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Roteiro de Apresentação (Ambiente VMs Multipass) - Laboratório de Redes</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.8cm 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            color: #24292e;
+            line-height: 1.55;
+            font-size: 13px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #0056b3;
+            font-size: 20px;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .header h2 {
+            font-size: 14px;
+            color: #495057;
+            margin: 0;
+            font-weight: normal;
+        }
+        .header .meta {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        h2 {
+            color: #0d6efd;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+            margin-top: 22px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        h3 {
+            color: #212529;
+            margin-top: 14px;
+            margin-bottom: 8px;
+            font-size: 13.5px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 7px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .badge-host { background-color: #0d6efd; }
+        .badge-atacante { background-color: #dc3545; }
+        .badge-vitima { background-color: #198754; }
+        pre {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-left: 4px solid #0d6efd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            margin: 6px 0 10px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .fala {
+            background-color: #e7f1ff;
+            border: 1px solid #b6d4fe;
+            border-left: 4px solid #0d6efd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 6px 0 12px 0;
+            font-style: italic;
+        }
+        .fala strong {
+            color: #084298;
+            font-style: normal;
+        }
+        .alert-info {
+            background-color: #fefefe;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #fd7e14;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f3f5;
+            color: #343a40;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        ul {
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Universidade Federal de Juiz de Fora - DCC</h1>
+        <h2>Redes de Computadores | Laboratório 06: Vulnerabilidades e Ataques TCP/IP</h2>
+        <div class="meta">Roteiro de Execução e Narração em Máquinas Virtuais (Multipass + Host Observador)</div>
+    </div>
+
+    <h2>1. Arquitetura do Ambiente (2 VMs + Host Observador)</h2>
+    <p>Seguindo a recomendação do slide 5 do enunciado, o ambiente utiliza <strong>2 máquinas virtuais completas</strong> (com kernel e interface de rede isolados via Multipass/KVM) e o <strong>próprio computador físico como Host Observador</strong>:</p>
+
+    <table>
+        <tr>
+            <th>Papel no Laboratório</th>
+            <th>Como Acessar</th>
+            <th>Função na Demonstração</th>
+        </tr>
+        <tr>
+            <td><strong>Terminal 1 (Host / Observador)</strong></td>
+            <td>Seu próprio terminal Linux (<code>10.97.0.1</code>)</td>
+            <td>Cliente legítimo (<code>telnet</code>) e gateway da rede virtual das VMs.</td>
+        </tr>
+        <tr>
+            <td><strong>Terminal 2 (Atacante)</strong></td>
+            <td><code>multipass shell atacante</code> (<code>10.97.0.163</code>)</td>
+            <td>VM Ubuntu 22.04 onde rodam os testes do <code>netwox</code> (com <code>sudo</code>).</td>
+        </tr>
+        <tr>
+            <td><strong>Terminal 3 (Vítima)</strong></td>
+            <td><code>multipass shell vitima</code> (<code>10.97.0.27</code>)</td>
+            <td>VM Ubuntu 22.04 (MAC <code>52:54:00:ac:0d:12</code>) com serviço Telnet, <code>tcpdump</code> e tabelas ARP/TCP.</td>
+        </tr>
+    </table>
+
+    <div class="alert-info">
+        <strong>Dados reais das VMs já configuradas:</strong><br>
+        Interface de rede em ambas as VMs: <code>eth0</code> | Gateway/Host: <code>10.97.0.1</code> | Atacante: <code>10.97.0.163</code> | Vítima: <code>10.97.0.27</code> (MAC: <code>52:54:00:ac:0d:12</code>).<br>
+        Abra os 3 terminais lado a lado na tela antes de iniciar a gravação.
+    </div>
+
+    <h2>2. Introdução do Vídeo</h2>
+    <div class="fala">
+        <strong>O que falar:</strong> "Olá professor, neste screencast apresento o Laboratório 06 sobre vulnerabilidades da pilha TCP/IP. Montei o ambiente com duas máquinas virtuais Ubuntu via Multipass (Atacante ao centro e Vítima à direita) e a minha máquina física à esquerda atuando como Host observador na mesma rede virtual. Vou demonstrar a Tarefa 1 (ARP Cache Poisoning) e a Tarefa 2 (Inundação de SYN)."
+    </div>
+
+    <h2>3. TAREFA 1: ARP Cache Poisoning</h2>
+
+    <h3>Etapa 1.1: Conferir MAC e mostrar que 10.97.0.163 não está no cache</h3>
+    <span class="badge badge-vitima">Terminal 3 (Vítima)</span>
+    <pre>cat /sys/class/net/eth0/address
+sudo ip neigh del 10.97.0.163 dev eth0 2>/dev/null || true
+arp -n</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Aqui na vítima conferimos o endereço MAC da interface eth0 (52:54:00:ac:0d:12) e mostramos com arp -n que a tabela inicial só tem a conexão do terminal (10.97.0.1) e não possui entrada para o IP 10.97.0.163."
+    </div>
+
+    <h3>Etapa 1.2: Teste sem entrada prévia para 10.97.0.163</h3>
+    <span class="badge badge-atacante">Terminal 2 (Atacante)</span>
+    <p>Execute com <code>sudo</code> o comando da ferramenta 33 do <code>netwox</code> (conforme slides 12 e 13 do enunciado), usando a interface <code>eth0</code>, o MAC da vítima (<code>52:54:00:ac:0d:12</code>), o IP alvo <code>10.97.0.163</code> (no parâmetro <code>-g</code>) e o IP da vítima (<code>10.97.0.27</code>).</p>
+
+    <span class="badge badge-vitima">Terminal 3 (Vítima)</span>
+    <pre>arp -n</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Ao disparar o pacote ARP forjado sem uma entrada prévia para 10.97.0.163 na tabela da vítima, vemos no comando arp -n que o cache não foi alterado. Isso ocorre porque o Linux ignora respostas ARP não solicitadas quando ainda não existe uma entrada prévia para aquele IP."
+    </div>
+
+    <div class="page-break"></div>
+
+    <h3>Etapa 1.3: Popular o cache com ping para 10.97.0.163</h3>
+    <span class="badge badge-vitima">Terminal 3 (Vítima)</span>
+    <pre>ping -c 2 10.97.0.163
+arp -n</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Agora a vítima faz um ping para 10.97.0.163, registrando o endereço MAC legítimo na tabela ARP."
+    </div>
+
+    <h3>Etapa 1.4: Repetir o comando e confirmar a alteração no cache</h3>
+    <span class="badge badge-atacante">Terminal 2 (Atacante)</span>
+    <p>Aperte a seta para cima e Enter para repetir exatamente o mesmo comando da ferramenta 33 do <code>netwox</code> usado na Etapa 1.2.</p>
+
+    <span class="badge badge-vitima">Terminal 3 (Vítima)</span>
+    <pre>arp -n</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Verificando novamente com arp -n, o MAC associado ao IP 10.97.0.163 foi substituído pelo endereço forjado 0c:0c:0c:0c:0c:0c. Isso comprova que o envenenamento de cache ARP funciona a partir do momento em que a entrada já existe na tabela da vítima."
+    </div>
+
+    <h2>4. TAREFA 2: Inundação de SYN (SYN Flooding)</h2>
+
+    <h3>Etapa 2.1: Limpar entrada ARP, subir Telnet e ajustar kernel na Vítima</h3>
+    <span class="badge badge-vitima">Terminal 3 (Vítima)</span>
+    <pre>sudo ip neigh del 10.97.0.163 dev eth0 2>/dev/null || true
+sudo service openbsd-inetd start
+netstat -na | grep 23
+sudo sysctl -w net.ipv4.tcp_syncookies=0
+sudo sysctl -w net.ipv4.tcp_max_syn_backlog=256</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Na Tarefa 2, limpamos o cache ARP, iniciamos o serviço Telnet na porta 23 e confirmamos no netstat que ele está em estado LISTEN. Em seguida, desabilitamos o tcp_syncookies e reduzimos o tcp_max_syn_backlog para 256 para desativar a proteção moderna do Ubuntu e reproduzir a vulnerabilidade clássica da fila de conexões pendentes do TCP."
+    </div>
+
+    <h3>Etapa 2.2: Testar a conexão legítima antes do experimento</h3>
+    <span class="badge badge-host">Terminal 1 (Host Observador)</span>
+    <pre>telnet 10.97.0.27
+# Para sair: Ctrl + ] depois digite quit e Enter</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Testando o Telnet a partir do Host observador, a conexão é estabelecida imediatamente e exibe a tela de login."
+    </div>
+
+    <h3>Etapa 2.3: Iniciar o experimento no Atacante</h3>
+    <span class="badge badge-atacante">Terminal 2 (Atacante)</span>
+    <p>Execute com <code>sudo</code> o comando da ferramenta 76 do <code>netwox</code> (conforme slide 28 do enunciado) apontando para o IP <code>10.97.0.27</code> na porta <code>23</code>. <strong>Deixe esse terminal rodando</strong> durante as Etapas 2.4 e 2.5.</p>
+
+    <h3>Etapa 2.4: Mostrar pacotes e fila SYN_RECV na Vítima (um comando por vez)</h3>
+    <span class="badge badge-vitima">Terminal 3 (Vítima)</span>
+    <pre>sudo tcpdump -nn -i eth0 port 23 -c 15
+netstat -nat | grep SYN_RECV</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "No tcpdump da vítima vemos os pacotes SYN chegando de vários IPs forjados (Flags [S]) e a vítima respondendo com SYN-ACK (Flags [S.]). Depois que o tcpdump encerra, rodamos o netstat e mostramos a fila cheia de conexões incompletas no estado SYN_RECV aguardando o ACK final."
+    </div>
+
+    <div class="page-break"></div>
+
+    <h3>Etapa 2.5: Testar o Telnet no Host Observador (Negação de Serviço)</h3>
+    <span class="badge badge-host">Terminal 1 (Host Observador)</span>
+    <pre>telnet 10.97.0.27
+# Mostre que trava em "Trying 10.97.0.27...", depois aperte Ctrl + C</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Ao tentar conectar pelo Telnet a partir do Host observador, a conexão fica travada em Trying 10.97.0.27 e não completa, comprovando a negação de serviço."
+    </div>
+
+    <h3>Etapa 2.6: Interromper no Atacante e demonstrar a recuperação</h3>
+    <span class="badge badge-atacante">Terminal 2 (Atacante)</span>
+    <p>Pressione <code>Ctrl + C</code> para encerrar a execução.</p>
+
+    <span class="badge badge-host">Terminal 1 (Host Observador)</span>
+    <pre>telnet 10.97.0.27</pre>
+    <div class="fala">
+        <strong>O que falar:</strong> "Assim que interrompemos o processo no atacante e a fila de conexões pendentes é liberada, o Host consegue novamente estabelecer conexão Telnet com a vítima."
+    </div>
+
+    <h2>5. Perguntas Teóricas dos Slides (Para Comentar na Conclusão)</h2>
+    <ul>
+        <li><strong>Por que o ARP Cache Poisoning só funcionou após o ping?</strong><br>
+        A pilha de rede Linux só aceita atualizar com respostas ARP não solicitadas as entradas que já existem no cache ARP. O ping criou a entrada legítima inicial, permitindo que o pacote seguinte a sobrescrevesse.</li>
+        <li><strong>Por que desabilitar <code>tcp_syncookies</code> e ajustar <code>tcp_max_syn_backlog</code>?</strong><br>
+        Os SYN Cookies permitem ao servidor validar o handshake sem alocar memória na fila de conexões semi-abertas, mitigando o esgotamento de recursos. Desativá-los e limitar a fila para 256 entradas permite observar a saturação no laboratório.</li>
+        <li><strong>O Windows possui proteção contra SYN Flood?</strong><br>
+        Sim. As versões modernas do Windows contam com o mecanismo <em>SynAttackProtect</em> nativo na pilha TCP/IP, que reduz retransmissões de SYN-ACK e evita alocação antecipada de recursos durante picos de requisições SYN.</li>
+    </ul>
+
+    <h2>6. Limpeza do Ambiente Após a Entrega</h2>
+    <p>Depois de gravar e salvar o vídeo, execute na pasta do projeto para remover as VMs e liberar todo o espaço em disco:</p>
+    <pre>./limpar_vms.sh</pre>
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Roteiro de Apresentação e Execução - Laboratório de Redes (TCP/IP)</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.8cm 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            color: #24292e;
+            line-height: 1.55;
+            font-size: 13px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #0056b3;
+            font-size: 20px;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .header h2 {
+            font-size: 14px;
+            color: #495057;
+            margin: 0;
+            font-weight: normal;
+        }
+        .header .meta {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        h2 {
+            color: #0d6efd;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        h3 {
+            color: #212529;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-size: 13.5px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 7px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .badge-host { background-color: #0d6efd; }
+        .badge-atacante { background-color: #dc3545; }
+        .badge-vitima { background-color: #198754; }
+        .badge-conceito { background-color: #6f42c1; }
+
+        pre {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-left: 4px solid #0d6efd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            margin: 6px 0 10px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .fala {
+            background-color: #e7f1ff;
+            border: 1px solid #b6d4fe;
+            border-left: 4px solid #0d6efd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 6px 0 12px 0;
+            font-style: italic;
+        }
+        .fala strong {
+            color: #084298;
+            font-style: normal;
+        }
+        .alert-info {
+            background-color: #fefefe;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #fd7e14;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f3f5;
+            color: #343a40;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        ul, ol {
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Universidade Federal de Juiz de Fora — DCC</h1>
+        <h2>Redes de Computadores • Prática de Laboratório: Vulnerabilidades e Ataques TCP/IP</h2>
+        <div class="meta">Guia Completo de Execução e Roteiro de Fala para Gravação do Screencast</div>
+    </div>
+
+    <h2>1. Arquitetura do Ambiente de Laboratório</h2>
+    <p>O ambiente foi montado via Docker em uma rede virtual isolada (<code>192.168.0.0/24</code>) reproduzindo fielmente o cenário do laboratório:</p>
+
+    <table>
+        <tr>
+            <th>Máquina / Papel</th>
+            <th>Nome do Contêiner</th>
+            <th>IP Estático</th>
+            <th>Função na Demonstração</th>
+        </tr>
+        <tr>
+            <td><strong>Máquina 1 (Host)</strong></td>
+            <td><code>machine1_host</code></td>
+            <td><code>192.168.0.122</code></td>
+            <td>Cliente legítimo e observador de rede.</td>
+        </tr>
+        <tr>
+            <td><strong>Máquina 2 (Atacante)</strong></td>
+            <td><code>machine2_atacante</code></td>
+            <td><code>192.168.0.123</code></td>
+            <td>Origem dos ataques (Netwox 33 e Netwox 76).</td>
+        </tr>
+        <tr>
+            <td><strong>Máquina 3 (Vítima)</strong></td>
+            <td><code>machine3_vitima</code></td>
+            <td><code>192.168.0.124</code></td>
+            <td>Servidor alvo (Telnet) e vítima de ARP Spoofing / DoS.</td>
+        </tr>
+    </table>
+
+    <div class="alert-info">
+        <strong>Dica de Organização da Tela para o Vídeo:</strong><br>
+        Abra 3 terminais lado a lado na tela antes de iniciar a gravação:
+        <ul>
+            <li><strong>Terminal 1 (Esquerda):</strong> <code>sudo docker exec -it machine1_host bash</code></li>
+            <li><strong>Terminal 2 (Centro):</strong> <code>sudo docker exec -it machine2_atacante bash</code></li>
+            <li><strong>Terminal 3 (Direita):</strong> <code>sudo docker exec -it machine3_vitima bash</code></li>
+        </ul>
+    </div>
+
+    <h2>2. Introdução do Vídeo (Apresentação Inicial)</h2>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Olá professor, este é o screencast do laboratório de vulnerabilidades e ataques TCP/IP. Aqui na tela temos três terminais representando três máquinas na mesma sub-rede: à esquerda o Host legítimo (192.168.0.122), ao centro a máquina Atacante (192.168.0.123) e à direita a máquina Vítima (192.168.0.124). Vamos realizar a Tarefa 1 (ARP Cache Poisoning) e em seguida a Tarefa 2 (SYN Flooding DoS)."
+    </div>
+
+    <h2>3. TAREFA 1: ARP Cache Poisoning (Envenenamento de Cache ARP)</h2>
+    
+    <h3>Etapa 1.1: Identificar o MAC da vítima e checar tabela inicial</h3>
+    <span class="badge badge-vitima">Terminal 3 — Vítima</span>
+    <pre># Consultar o MAC da interface eth0:
+cat /sys/class/net/eth0/address
+
+# Consultar a tabela ARP atual:
+arp -n</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Primeiro verificamos o endereço MAC da interface da vítima e consultamos a tabela ARP atual com arp -n. Notem que a tabela está vazia ou não contém uma entrada para o IP do Gateway (192.168.0.1)."
+    </div>
+
+    <h3>Etapa 1.2: Disparo do ataque ARP com cache vazio</h3>
+    <span class="badge badge-atacante">Terminal 2 — Atacante</span>
+    <pre># Substitua &lt;MAC_DA_VITIMA&gt; pelo MAC obtido na etapa anterior
+netwox 33 -d eth0 -a 0c:0c:0c:0c:0c:0c -b &lt;MAC_DA_VITIMA&gt; -c 2054 -e 2 -f 0c:0c:0c:0c:0c:0c -g "192.168.0.1" -h &lt;MAC_DA_VITIMA&gt; -i 192.168.0.124</pre>
+
+    <span class="badge badge-vitima">Terminal 3 — Vítima</span>
+    <pre>arp -n</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Disparamos o netwox 33 enviando um pacote ARP forjado associando o IP do Gateway ao MAC falso 0c:0c:0c:0c:0c:0c. Ao checar novamente na vítima com arp -n, vemos que o cache NÃO foi alterado. Isso ocorre porque o kernel Linux ignora respostas ARP não solicitadas se não houver uma entrada pré-existente no cache."
+    </div>
+
+    <div class="page-break"></div>
+
+    <h3>Etapa 1.3: Criação de entrada legítima e novo ataque</h3>
+    <span class="badge badge-vitima">Terminal 3 — Vítima</span>
+    <pre># Gerar tráfego para preencher o cache ARP com o MAC real do Gateway:
+ping -c 2 192.168.0.1
+arp -n</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Agora a vítima faz um ping para o Gateway. Com isso, o protocolo ARP resolve o endereço real e adiciona a entrada na tabela ARP."
+    </div>
+
+    <span class="badge badge-atacante">Terminal 2 — Atacante</span>
+    <pre># Executa novamente o ataque ARP Poisoning:
+netwox 33 -d eth0 -a 0c:0c:0c:0c:0c:0c -b &lt;MAC_DA_VITIMA&gt; -c 2054 -e 2 -f 0c:0c:0c:0c:0c:0c -g "192.168.0.1" -h &lt;MAC_DA_VITIMA&gt; -i 192.168.0.124</pre>
+
+    <span class="badge badge-vitima">Terminal 3 — Vítima</span>
+    <pre>arp -n</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Agora checamos novamente a tabela ARP da vítima: o endereço 192.168.0.1 teve seu endereço MAC substituído pelo MAC falso 0c:0c:0c:0c:0c:0c. O envenenamento teve sucesso porque havia uma entrada no cache para ser sobrescrita. Isso conclui a Tarefa 1."
+    </div>
+
+    <h2>4. TAREFA 2: Ataque de Inundação de SYN (SYN Flooding DoS)</h2>
+
+    <h3>Etapa 2.1: Preparação do serviço e parâmetros de kernel na Vítima</h3>
+    <span class="badge badge-vitima">Terminal 3 — Vítima</span>
+    <pre># 1. Iniciar o serviço telnet (porta 23):
+service openbsd-inetd start
+
+# 2. Verificar que a porta 23 está em escuta:
+netstat -na | grep 23
+
+# 3. Desativar a proteção de SYN Cookies do Linux:
+sysctl -w net.ipv4.tcp_syncookies=0
+
+# 4. Reduzir a fila de backlog TCP (máximo de conexões pendentes):
+sysctl -w net.ipv4.tcp_max_syn_backlog=256</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Para a Tarefa 2, subimos o serviço Telnet na porta 23. Em seguida, desabilitamos o parâmetro tcp_syncookies e reduzimos o tcp_max_syn_backlog para 256. Fazemos isso porque o Linux moderno possui proteção nativa contra SYN Flood via SYN Cookies; desabilitando-os, reproduzimos o comportamento clássico e vulnerável da pilha TCP."
+    </div>
+
+    <h3>Etapa 2.2: Teste de conexão legítima pré-ataque</h3>
+    <span class="badge badge-host">Terminal 1 — Host</span>
+    <pre>telnet 192.168.0.124
+# Pressione Ctrl + ] e digite 'quit' para fechar</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "No Host legítimo, efetuamos uma conexão Telnet na vítima e vemos que conecta instantaneamente."
+    </div>
+
+    <h3>Etapa 2.3: Disparo do ataque de inundação SYN</h3>
+    <span class="badge badge-atacante">Terminal 2 — Atacante</span>
+    <pre>netwox 76 -i 192.168.0.124 -p 23</pre>
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "No atacante, disparamos o comando netwox 76 contra a porta 23 da vítima. Esse comando envia uma torrente contínua de pacotes TCP SYN com endereços IP de origem forjados (spoofing)."
+    </div>
+
+    <div class="page-break"></div>
+
+    <h3>Etapa 2.4: Observação na Vítima (tcpdump e netstat) e Teste no Host</h3>
+    <span class="badge badge-vitima">Terminal 3 — Vítima</span>
+    <pre># 1. Capturar pacotes na porta 23 (mostrar o handshake TCP):
+tcpdump -nn -i eth0 port 23 -c 15
+
+# 2. Verificar conexões em estado SYN_RECV:
+netstat -nat | grep SYN_RECV</pre>
+
+    <span class="badge badge-host">Terminal 1 — Host</span>
+    <pre>telnet 192.168.0.124</pre>
+
+    <div class="alert-info">
+        <strong>Nota Técnica sobre o Ambiente Docker (Limitação Observada):</strong><br>
+        Neste laboratório montado com contêineres Docker em rede <code>bridge</code>, o <code>tcpdump</code> na vítima captura normalmente o 3-way handshake legítimo do Host (<code>Flags [S]</code>, <code>Flags [S.]</code> e <code>Flags [.]</code>), porém os pacotes IP crus com origem forjada do <code>netwox 76</code> não chegam à interface <code>eth0</code> da vítima (resultando em fila <code>SYN_RECV</code> vazia e conexão Telnet ainda ativa). Isso ocorre porque a biblioteca <code>netwib</code> (usada pelo <code>netwox</code>) possui incompatibilidade ao injetar pacotes IP crus em interfaces virtuais <code>veth</code> do Docker, além de contêineres compartilharem o mesmo kernel Linux do host, diferente de máquinas virtuais completas (VMs) com kernel e placas de rede emuladas independentes.
+    </div>
+
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Na vítima, rodamos o tcpdump na porta 23 e o netstat buscando conexões em SYN_RECV, e no Host testamos novamente o Telnet. Como estamos rodando o experimento em contêineres Docker (rede bridge com interfaces veth e kernel compartilhado), observamos uma limitação técnica importante: o tcpdump captura o handshake completo da conexão legítima do Host (SYN, SYN-ACK e ACK), mas os pacotes IP crus com endereços de origem aleatórios gerados pelo netwox 76 não chegam à interface eth0 da vítima. Em um ambiente de máquinas virtuais completas com kernel isolado, essa fila se encheria de conexões meio-abertas em SYN_RECV até esgotar o backlog de 256 entradas e bloquear o Telnet do Host (Negação de Serviço)."
+    </div>
+
+    <h3>Etapa 2.5: Encerramento do experimento</h3>
+    <span class="badge badge-atacante">Terminal 2 — Atacante</span>
+    <p>Pressione <code>Ctrl + C</code> para encerrar o <code>netwox 76</code>.</p>
+
+    <div class="fala">
+        <strong>🎙️ O que falar:</strong> "Encerramos o comando no atacante com Ctrl + C. Assim fechamos a demonstração das duas tarefas, mostrando na prática o envenenamento de cache ARP na Tarefa 1, a configuração do serviço Telnet e dos parâmetros de kernel na Tarefa 2, a captura do 3-way handshake no tcpdump e a diferença de comportamento entre contêineres Docker e máquinas virtuais."
+    </div>
+
+    <h2>5. Respostas às Perguntas Teóricas dos Slides e Análise do Ambiente</h2>
+    <ul>
+        <li><strong>Por que o ataque ARP Cache Poisoning só funcionou após o ping?</strong><br>
+        O protocolo ARP nos sistemas operacionais modernos possui uma política de segurança simples: respostas ARP (ARP Replies) não solicitadas só atualizam entradas já presentes na tabela cache. Como o ping forçou a criação da entrada legítima, o ataque subsequente conseguiu sobrescrevê-la.</li>
+        
+        <li><strong>Por que desabilitar os <code>tcp_syncookies</code> e alterar o <code>tcp_max_syn_backlog</code>?</strong><br>
+        O <em>SYN Cookie</em> é uma técnica que evita alocar memória para conexões semi-abertas no kernel (o número de sequência inicial codifica os dados da conexão). Para demonstrar o ataque tradicional de exaustão de buffer, foi necessário desligar essa defesa e limitar o tamanho da fila de conexões pendentes.</li>
+
+        <li><strong>O Windows possui proteção contra SYN Flood?</strong><br>
+        Sim. Desde o Windows Server 2003 e Windows Vista/7 em diante, o Windows TCP/IP stack possui o recurso <em>SynAttackProtect</em> ativado por padrão, reduzindo o tempo de retransmissão de SYN-ACK e adiando alocações de recursos de conexão durante inundações de SYN.</li>
+
+        <li><strong>Por que a Tarefa 1 funcionou no Docker e a Tarefa 2 apresentou limitação?</strong><br>
+        Na Tarefa 1, o <code>netwox 33</code> opera diretamente na camada de enlace (Ethernet/ARP) enviando quadros L2 pela bridge do Docker entre dois contêineres vizinhos. Já na Tarefa 2, o <code>netwox 76</code> utiliza a biblioteca <code>netwib</code> para injetar pacotes IP crus com IPs de origem aleatórios, o que encontra restrições nas interfaces virtuais <code>veth</code> e na pilha compartilhada do Docker, exigindo máquinas virtuais completas (como VirtualBox ou KVM) para reprodução integral do esgotamento de fila.</li>
+    </ul>
+
+    <h2>6. Resumo das Ferramentas Recomendadas para Gravação</h2>
+    <ul>
+        <li><strong>Gravação nativa do Ubuntu:</strong> Pressione <code>Ctrl + Alt + Shift + R</code> (gravação de tela inteira).</li>
+        <li><strong>OBS Studio:</strong> <code>sudo apt install obs-studio</code> (permite gravar áudio do microfone e tela simultaneamente).</li>
+        <li><strong>SimpleScreenRecorder:</strong> <code>sudo apt install simplescreenrecorder</code> (leve e direto ao ponto).</li>
+    </ul>
+
+</body>
+</html>
